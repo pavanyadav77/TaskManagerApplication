@@ -1,7 +1,10 @@
 import axios from 'axios';
 
+const devBaseUrl = 'http://localhost:8080/api';
+const prodBaseUrl = '/api';
+
 const api = axios.create({
-  baseURL: 'http://localhost:8080/api',
+  baseURL: window.location.hostname === 'localhost' ? devBaseUrl : prodBaseUrl,
   headers: {
     'Content-Type': 'application/json',
   }
