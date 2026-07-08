@@ -5,6 +5,7 @@ import com.taskmanager.api.model.Status;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -13,7 +14,7 @@ public class TaskResponse {
     private Long id;
     private String title;
     private String description;
-    private LocalDateTime dueDate;
+    private LocalDate dueDate;
     private Priority priority;
     private Status status;
 }

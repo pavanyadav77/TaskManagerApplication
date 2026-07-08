@@ -2,30 +2,27 @@ import { useState } from 'react';
 import api from '../api/axios';
 
 function Login({ onLoginSuccess, onNavigate }) {
-  // 1. Local State Matrix: Think of these as instance variables that track user input in real-time
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  // 2. Form Submission Handler
   const handleSubmit = async (e) => {
-    e.preventDefault(); // Stops the browser from executing a legacy page reload
+    e.preventDefault();
     setError('');
     setIsLoading(true);
 
     try {
-      // Sends a POST request to your Spring Boot backend (/api/auth/login)
       const response = await api.post('/auth/login', {
         username: username,
         password: password,
       });
 
-      // Extract the JWT token string returned by your authentication architecture
-      // Note: Adjust 'response.data.token' if your backend token property has a different key name
       const token = response.data.token;
 
-      // Pass the details back up to App.jsx to unlock the dashboard view
+      localStorage.setItem('token', token);
+
+      // Execute your parent element state handler transitions
       onLoginSuccess(token, username);
     } catch (err) {
       console.error('Login compilation failure:', err);
@@ -47,7 +44,7 @@ function Login({ onLoginSuccess, onNavigate }) {
 
         {/* Error Notification Alert */}
         {error && (
-          <div className="mb-6 p-4 rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-400 text-sm font-medium animate-pulse">
+          <div className="mb-6 p-4 rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-400 text-sm font-medium">
             ✕ {error}
           </div>
         )}
@@ -64,7 +61,6 @@ function Login({ onLoginSuccess, onNavigate }) {
               type="text"
               required
               value={username}
-              // The onChange listener captures browser keystrokes and immediately synchronizes our React state
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Enter your username"
               className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10 transition-all text-sm"

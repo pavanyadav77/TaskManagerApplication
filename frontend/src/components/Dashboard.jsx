@@ -3,7 +3,6 @@ import api from '../api/axios';
 import { Sparkles, Trash2, Plus, Clock, X, Layout, AlertCircle, Filter } from 'lucide-react';
 
 function Dashboard() {
-  // --- State Matrix ---
   const [tasks, setTasks] = useState([]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -12,14 +11,11 @@ function Dashboard() {
   const [error, setError] = useState('');
   const [isSubmitLoading, setIsSubmitLoading] = useState(false);
 
-  // --- Filtering State Matrix ---
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [priorityFilter, setPriorityFilter] = useState('ALL');
 
-  // --- UI Inspection Focus State ---
   const [selectedTask, setSelectedTask] = useState(null);
 
-  // --- AI Suggestion State Matrix ---
   const [activeAiSuggestion, setActiveAiSuggestion] = useState(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
 
@@ -37,7 +33,6 @@ function Dashboard() {
     }
   };
 
-  // --- Action: Create Task ---
   const handleCreateTask = async (e) => {
     e.preventDefault();
     setError('');
@@ -48,7 +43,7 @@ function Dashboard() {
         title,
         description,
         priority,
-        dueDate, // Passed to backend REST endpoint
+        dueDate,
         status: 'TODO'
       });
       setTasks([response.data, ...tasks]);
@@ -95,7 +90,6 @@ function Dashboard() {
     }
   };
 
-  // --- Action: AI Suggestion on Creation Form (Accept/Edit Before Saving) ---
   const handleAiSuggestOnForm = async () => {
     if (!title.trim()) {
       setError('Please provide a rough task title first before invoking AI Suggest.');
@@ -108,10 +102,9 @@ function Dashboard() {
       const response = await api.post('/tasks/ai-suggest', { title, priority });
 
       if (response.data) {
-        // Automatically inject directly into form inputs for editing before final save!
         setDescription(String(response.data.suggestedDescription || ''));
         setPriority(String(response.data.suggestedPriority || 'MEDIUM'));
-        setActiveAiSuggestion(response.data); // Keep tracking to show notice
+        setActiveAiSuggestion(response.data);
       }
     } catch (err) {
       console.error('AI Processing failure:', err);
@@ -121,7 +114,6 @@ function Dashboard() {
     }
   };
 
-  // --- Client-Side In-Memory Filter Engine ---
   const filteredTasks = tasks.filter(task => {
     const matchesStatus = statusFilter === 'ALL' || task.status === statusFilter;
     const matchesPriority = priorityFilter === 'ALL' || task.priority === priorityFilter;
@@ -147,7 +139,7 @@ function Dashboard() {
   return (
     <div className="flex-1 max-w-7xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-8 bg-slate-950">
 
-      {/* LEFT COLUMN: Create Task Panel Form */}
+
       <div className="lg:col-span-1">
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 sticky top-24 shadow-xl">
           <div className="flex items-center justify-between mb-4">
@@ -221,10 +213,8 @@ function Dashboard() {
         </div>
       </div>
 
-      {/* RIGHT COLUMN: Interactive Tasks Matrix Display Area */}
       <div className="lg:col-span-2 space-y-6">
 
-        {/* Core Filter Utilities Layout Block */}
         <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-white font-bold text-sm">
             <Filter className="h-4 w-4 text-teal-400" /> Filter Pipeline:
@@ -321,7 +311,6 @@ function Dashboard() {
           </div>
         )}
 
-        {/* INTERACTIVE COMPONENT A: TASK DETAIL INSPECTION MODAL */}
         {selectedTask && (
           <div
             className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
@@ -368,7 +357,6 @@ function Dashboard() {
           </div>
         )}
 
-        {/* INTERACTIVE COMPONENT B: AI BREAKDOWN NOTICE PANEL */}
         {activeAiSuggestion && typeof activeAiSuggestion === 'object' && (
           <div className="bg-gradient-to-br from-slate-900 to-slate-950 border border-teal-500/30 rounded-2xl p-4 shadow-2xl relative overflow-hidden animate-in fade-in duration-300">
             <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">

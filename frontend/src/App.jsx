@@ -5,14 +5,12 @@ import Dashboard from './components/Dashboard';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [currentView, setCurrentView] = useState('login'); // Switchable between: login, register, dashboard
+  const [currentView, setCurrentView] = useState('login');
 
   useEffect(() => {
-    // Keeps users logged in if they refresh their browser tab
-    const token = localStorage.getItem('token');
-    if (token) {
+    const savedToken = localStorage.getItem('token');
+    if (savedToken) {
       setIsAuthenticated(true);
-      setCurrentView('dashboard');
     }
   }, []);
 

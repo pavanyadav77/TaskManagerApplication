@@ -25,7 +25,6 @@ public class TaskController {
 
     @PostMapping
     public ResponseEntity<TaskResponse> createTask(@RequestBody TaskRequest request, Principal principal) {
-        // principal.getName() extracts the validated username securely from the JWT token trace
         TaskResponse createdTask = taskService.createTask(request, principal.getName());
         return new ResponseEntity<>(createdTask, HttpStatus.CREATED);
     }
@@ -74,7 +73,7 @@ public class TaskController {
             @RequestBody AiSuggestRequest request,
             Principal principal) {
 
-        // Protected by JWT context verification step automatically
+
         AiSuggestResponse suggestion = aiService.getAiSuggestion(request);
         return ResponseEntity.ok(suggestion);
     }

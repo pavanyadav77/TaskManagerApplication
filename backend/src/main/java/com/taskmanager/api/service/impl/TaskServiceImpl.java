@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-@Transactional // Ensures database transactional integrity for modifications
+@Transactional
 public class TaskServiceImpl implements TaskService {
 
     private final TaskRepository taskRepository;
@@ -36,7 +36,6 @@ public class TaskServiceImpl implements TaskService {
                 .status(Status.TODO)
                 .build();
 
-        // Enforce bidirectional link safety using our synchronization helper
         user.addTask(task);
 
         Task savedTask = taskRepository.save(task);
@@ -49,7 +48,6 @@ public class TaskServiceImpl implements TaskService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // Leveraging the bidirectional relationship we built in Step 3
         return user.getTasks().stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -81,16 +79,11 @@ public class TaskServiceImpl implements TaskService {
         Task task = getTaskIfOwned(id, username);
         User user = task.getUser();
 
-        // Remove from the bidirectional user list memory trace first to prevent dangling states
         user.removeTask(task);
 
         taskRepository.delete(task);
     }
 
-    /**
-     * Internal helper method to verify task ownership before allowing modifications.
-     * This ensures user A cannot modify or see user B's tasks.
-     */
     private Task getTaskIfOwned(Long id, String username) {
         Task task = taskRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Task not found with id: " + id));
@@ -101,9 +94,6 @@ public class TaskServiceImpl implements TaskService {
         return task;
     }
 
-    /**
-     * Maps an internal database Task Entity into a public TaskResponse DTO.
-     */
     private TaskResponse mapToResponse(Task task) {
         return new TaskResponse(
                 task.getId(),

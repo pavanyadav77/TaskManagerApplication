@@ -2,6 +2,8 @@ package com.taskmanager.api.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -24,7 +26,7 @@ public class Task {
     private String description;
 
     @Column(name = "due_date")
-    private LocalDateTime dueDate;
+    private LocalDate dueDate;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -34,7 +36,7 @@ public class Task {
     @Column(nullable = false)
     private Status status;
 
-    // Explicitly using LAZY fetch type to prevent loading unnecessary data from the database
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;

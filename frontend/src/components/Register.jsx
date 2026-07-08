@@ -3,7 +3,6 @@ import api from '../api/axios';
 
 function Register({ onRegisterSuccess, onNavigate }) {
   const [username, setUsername] = useState('');
-  // 1. ADDED: State to track the email input string
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -22,7 +21,6 @@ function Register({ onRegisterSuccess, onNavigate }) {
     setIsLoading(true);
 
     try {
-      // 2. UPDATED: Added email to the JSON body payload sent to Spring Boot
       await api.post('/auth/register', {
         username: username,
         email: email,
